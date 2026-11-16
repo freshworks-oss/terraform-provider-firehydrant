@@ -42,7 +42,7 @@ func (c *RESTTransposersClient) Get(ctx context.Context, params TransposersParam
 		return nil, fmt.Errorf("missing team_id for on_call_schedule_id %s", params.OnCallScheduleID)
 	}
 
-	if err := c.client.LegacyGet(ctx, "signals/transposers", params, transposers); err != nil {
+	if err := c.client.legacyGet(ctx, "signals/transposers", params, transposers); err != nil {
 		return nil, fmt.Errorf("could not get transposers: %w", err)
 	}
 

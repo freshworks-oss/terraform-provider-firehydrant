@@ -44,7 +44,7 @@ type TaskListItem struct {
 func (c *RESTTaskListsClient) Get(ctx context.Context, id string) (*TaskListResponse, error) {
 	taskListResponse := &TaskListResponse{}
 
-	if err := c.client.LegacyGet(ctx, "task_lists/"+id, nil, taskListResponse); err != nil {
+	if err := c.client.legacyGet(ctx, "task_lists/"+id, nil, taskListResponse); err != nil {
 		return nil, fmt.Errorf("could not get task list: %w", err)
 	}
 
@@ -63,7 +63,7 @@ type CreateTaskListRequest struct {
 // Create creates a brand spankin new task list in FireHydrant
 func (c *RESTTaskListsClient) Create(ctx context.Context, createReq CreateTaskListRequest) (*TaskListResponse, error) {
 	taskListResponse := &TaskListResponse{}
-	if err := c.client.LegacyPost(ctx, "task_lists", &createReq, taskListResponse); err != nil {
+	if err := c.client.legacyPost(ctx, "task_lists", &createReq, taskListResponse); err != nil {
 		return nil, fmt.Errorf("could not create task list: %w", err)
 	}
 
@@ -82,7 +82,7 @@ type UpdateTaskListRequest struct {
 // Update updates a task list in FireHydrant
 func (c *RESTTaskListsClient) Update(ctx context.Context, id string, updateReq UpdateTaskListRequest) (*TaskListResponse, error) {
 	taskListResponse := &TaskListResponse{}
-	if err := c.client.LegacyPatch(ctx, "task_lists/"+id, updateReq, taskListResponse); err != nil {
+	if err := c.client.legacyPatch(ctx, "task_lists/"+id, updateReq, taskListResponse); err != nil {
 		return nil, fmt.Errorf("could not update task list: %w", err)
 	}
 
@@ -90,7 +90,7 @@ func (c *RESTTaskListsClient) Update(ctx context.Context, id string, updateReq U
 }
 
 func (c *RESTTaskListsClient) Delete(ctx context.Context, id string) error {
-	err := c.client.LegacyDelete(ctx, "task_lists/"+id)
+	err := c.client.legacyDelete(ctx, "task_lists/"+id)
 	if err != nil {
 		return fmt.Errorf("could not delete task list: %w", err)
 	}

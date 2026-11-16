@@ -21,10 +21,8 @@ func newHttpClient(maxRetries int, userAgent string) *httpClient {
 	client.ErrorHandler = retryablehttp.PassthroughErrorHandler
 	client.HTTPClient.Transport = newRateLimitedTransport(userAgent)
 	client.CheckRetry = func(ctx context.Context, resp *http.Response, err error) (bool, error) {
-		if resp != nil {
-			if resp.StatusCode == http.StatusInternalServerError {
-				return false, nil
-			}
+		if resp != nil && resp.StatusCode == http.StatusInternalServerError {
+			return false, nil
 		}
 		return retryablehttp.DefaultRetryPolicy(ctx, resp, err)
 	}

@@ -49,7 +49,7 @@ func (c *RESTRunbookActionsClient) Get(ctx context.Context, runbookType string, 
 	runbookActionResponse := &RunbookActionsResponse{}
 	query := RunbookActionsQuery{Type: runbookType, Items: 100, Lite: true}
 
-	if err := c.client.LegacyGet(ctx, "runbooks/actions", query, runbookActionResponse); err != nil {
+	if err := c.client.legacyGet(ctx, "runbooks/actions", query, runbookActionResponse); err != nil {
 		return nil, fmt.Errorf("could not get runbook actions: %w", err)
 	}
 

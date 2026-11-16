@@ -110,7 +110,7 @@ var _ RunbooksClient = &RESTRunbooksClient{}
 func (c *RESTRunbooksClient) Get(ctx context.Context, id string) (*RunbookResponse, error) {
 	runbookResponse := &RunbookResponse{}
 
-	if err := c.client.LegacyGet(ctx, fmt.Sprintf("runbooks/%s", id), nil, runbookResponse); err != nil {
+	if err := c.client.legacyGet(ctx, fmt.Sprintf("runbooks/%s", id), nil, runbookResponse); err != nil {
 		return nil, fmt.Errorf("could not get runbook: %w", err)
 	}
 
@@ -124,7 +124,7 @@ func (c *RESTRunbooksClient) Create(ctx context.Context, createReq CreateRunbook
 
 	runbookResponse := &RunbookResponse{}
 
-	if err := c.client.LegacyPost(ctx, "runbooks", &createReq, runbookResponse); err != nil {
+	if err := c.client.legacyPost(ctx, "runbooks", &createReq, runbookResponse); err != nil {
 		return nil, fmt.Errorf("could not create runbook: %w", err)
 	}
 
@@ -135,7 +135,7 @@ func (c *RESTRunbooksClient) Create(ctx context.Context, createReq CreateRunbook
 func (c *RESTRunbooksClient) Update(ctx context.Context, id string, updateReq UpdateRunbookRequest) (*RunbookResponse, error) {
 	runbookResponse := &RunbookResponse{}
 
-	if err := c.client.LegacyPut(ctx, fmt.Sprintf("runbooks/%s", id), updateReq, runbookResponse); err != nil {
+	if err := c.client.legacyPut(ctx, fmt.Sprintf("runbooks/%s", id), updateReq, runbookResponse); err != nil {
 		return nil, fmt.Errorf("could not update runbook: %w", err)
 	}
 
@@ -143,7 +143,7 @@ func (c *RESTRunbooksClient) Update(ctx context.Context, id string, updateReq Up
 }
 
 func (c *RESTRunbooksClient) Delete(ctx context.Context, id string) error {
-	err := c.client.LegacyDelete(ctx, fmt.Sprintf("runbooks/%s", id))
+	err := c.client.legacyDelete(ctx, fmt.Sprintf("runbooks/%s", id))
 	if err != nil {
 		return fmt.Errorf("could not delete runbook: %w", err)
 	}

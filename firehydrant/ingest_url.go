@@ -43,7 +43,7 @@ func (c *RESTIngestURLClient) Get(ctx context.Context, params IngestURLParams) (
 		return nil, fmt.Errorf("missing team_id for on_call_schedule_id %s", params.OnCallScheduleID)
 	}
 
-	if err := c.client.LegacyGet(ctx, "signals/ingest_url", params, ingestURL); err != nil {
+	if err := c.client.legacyGet(ctx, "signals/ingest_url", params, ingestURL); err != nil {
 		return nil, fmt.Errorf("could not get ingest url: %w", err)
 	}
 

@@ -37,7 +37,7 @@ func (c *RESTSlackChannelsClient) Get(ctx context.Context, params SlackChannelPa
 		query = fmt.Sprintf("name=%s", strings.TrimPrefix(params.Name, "#"))
 	}
 
-	if err := c.client.LegacyGet(ctx, "integrations/slack/channels?"+query, nil, channels); err != nil {
+	if err := c.client.legacyGet(ctx, "integrations/slack/channels?"+query, nil, channels); err != nil {
 		return nil, fmt.Errorf("could not get slack channel: %w", err)
 	}
 

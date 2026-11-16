@@ -43,7 +43,7 @@ type ServiceDependencyService struct {
 func (c *RESTServiceDependenciesClient) Get(ctx context.Context, id string) (*ServiceDependencyResponse, error) {
 	serviceDependencyResponse := &ServiceDependencyResponse{}
 
-	if err := c.client.LegacyGet(ctx, "service_dependencies/"+id, nil, serviceDependencyResponse); err != nil {
+	if err := c.client.legacyGet(ctx, "service_dependencies/"+id, nil, serviceDependencyResponse); err != nil {
 		return nil, fmt.Errorf("could not get service dependency: %w", err)
 	}
 
@@ -61,7 +61,7 @@ type CreateServiceDependencyRequest struct {
 // Create creates a brand spankin new service dependency in FireHydrant
 func (c *RESTServiceDependenciesClient) Create(ctx context.Context, createReq CreateServiceDependencyRequest) (*ServiceDependencyResponse, error) {
 	serviceDependencyResponse := &ServiceDependencyResponse{}
-	if err := c.client.LegacyPost(ctx, "service_dependencies", &createReq, serviceDependencyResponse); err != nil {
+	if err := c.client.legacyPost(ctx, "service_dependencies", &createReq, serviceDependencyResponse); err != nil {
 		return nil, fmt.Errorf("could not create service dependency: %w", err)
 	}
 
@@ -77,7 +77,7 @@ type UpdateServiceDependencyRequest struct {
 // Update updates a service dependency in FireHydrant
 func (c *RESTServiceDependenciesClient) Update(ctx context.Context, id string, updateReq UpdateServiceDependencyRequest) (*ServiceDependencyResponse, error) {
 	serviceDependencyResponse := &ServiceDependencyResponse{}
-	if err := c.client.LegacyPatch(ctx, "service_dependencies/"+id, updateReq, serviceDependencyResponse); err != nil {
+	if err := c.client.legacyPatch(ctx, "service_dependencies/"+id, updateReq, serviceDependencyResponse); err != nil {
 		return nil, fmt.Errorf("could not update service dependency: %w", err)
 	}
 
@@ -85,7 +85,7 @@ func (c *RESTServiceDependenciesClient) Update(ctx context.Context, id string, u
 }
 
 func (c *RESTServiceDependenciesClient) Delete(ctx context.Context, id string) error {
-	err := c.client.LegacyDelete(ctx, "service_dependencies/"+id)
+	err := c.client.legacyDelete(ctx, "service_dependencies/"+id)
 	if err != nil {
 		return fmt.Errorf("could not delete service dependency: %w", err)
 	}

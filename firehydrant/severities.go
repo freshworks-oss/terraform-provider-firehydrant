@@ -42,7 +42,7 @@ type SeverityResponse struct {
 func (c *RESTSeveritiesClient) Get(ctx context.Context, slug string) (*SeverityResponse, error) {
 	sevResponse := &SeverityResponse{}
 
-	if err := c.client.LegacyGet(ctx, "severities/"+slug, nil, sevResponse); err != nil {
+	if err := c.client.legacyGet(ctx, "severities/"+slug, nil, sevResponse); err != nil {
 		return nil, fmt.Errorf("could not get severity: %w", err)
 	}
 
@@ -60,7 +60,7 @@ type CreateSeverityRequest struct {
 // Create creates a severity
 func (c *RESTSeveritiesClient) Create(ctx context.Context, createReq CreateSeverityRequest) (*SeverityResponse, error) {
 	sevResponse := &SeverityResponse{}
-	if err := c.client.LegacyPost(ctx, "severities", &createReq, sevResponse); err != nil {
+	if err := c.client.legacyPost(ctx, "severities", &createReq, sevResponse); err != nil {
 		return nil, fmt.Errorf("could not create severity: %w", err)
 	}
 
@@ -78,7 +78,7 @@ type UpdateSeverityRequest struct {
 // Update updates a severity in FireHydrant
 func (c *RESTSeveritiesClient) Update(ctx context.Context, slug string, updateReq UpdateSeverityRequest) (*SeverityResponse, error) {
 	sevResponse := &SeverityResponse{}
-	if err := c.client.LegacyPatch(ctx, "severities/"+slug, &updateReq, sevResponse); err != nil {
+	if err := c.client.legacyPatch(ctx, "severities/"+slug, &updateReq, sevResponse); err != nil {
 		return nil, fmt.Errorf("could not update severity: %w", err)
 	}
 
@@ -87,7 +87,7 @@ func (c *RESTSeveritiesClient) Update(ctx context.Context, slug string, updateRe
 
 // Delete deletes a severity from FireHydrant
 func (c *RESTSeveritiesClient) Delete(ctx context.Context, slug string) error {
-	err := c.client.LegacyDelete(ctx, "severities/"+slug)
+	err := c.client.legacyDelete(ctx, "severities/"+slug)
 	if err != nil {
 		return fmt.Errorf("could not delete severity: %w", err)
 	}

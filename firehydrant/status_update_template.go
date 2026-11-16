@@ -40,7 +40,7 @@ type UpdateStatusUpdateTemplateRequest struct {
 
 func (c *RESTStatusUpdateTemplateClient) Create(ctx context.Context, createReq CreateStatusUpdateTemplateRequest) (*StatusUpdateTemplateResponse, error) {
 	statusUpdateTemplateResponse := &StatusUpdateTemplateResponse{}
-	if err := c.client.LegacyPost(ctx, "status_update_templates", &createReq, statusUpdateTemplateResponse); err != nil {
+	if err := c.client.legacyPost(ctx, "status_update_templates", &createReq, statusUpdateTemplateResponse); err != nil {
 		return nil, fmt.Errorf("could not create status update template: %w", err)
 	}
 
@@ -50,7 +50,7 @@ func (c *RESTStatusUpdateTemplateClient) Create(ctx context.Context, createReq C
 func (c *RESTStatusUpdateTemplateClient) Get(ctx context.Context, id string) (*StatusUpdateTemplateResponse, error) {
 	statusUpdateTemplateResponse := &StatusUpdateTemplateResponse{}
 
-	if err := c.client.LegacyGet(ctx, fmt.Sprintf("status_update_templates/%s", id), nil, statusUpdateTemplateResponse); err != nil {
+	if err := c.client.legacyGet(ctx, fmt.Sprintf("status_update_templates/%s", id), nil, statusUpdateTemplateResponse); err != nil {
 		return nil, fmt.Errorf("could not get status update template: %w", err)
 	}
 
@@ -59,7 +59,7 @@ func (c *RESTStatusUpdateTemplateClient) Get(ctx context.Context, id string) (*S
 
 func (c *RESTStatusUpdateTemplateClient) Update(ctx context.Context, id string, updateReq UpdateStatusUpdateTemplateRequest) (*StatusUpdateTemplateResponse, error) {
 	statusUpdateTemplateResponse := &StatusUpdateTemplateResponse{}
-	if err := c.client.LegacyPatch(ctx, fmt.Sprintf("status_update_templates/%s", id), &updateReq, statusUpdateTemplateResponse); err != nil {
+	if err := c.client.legacyPatch(ctx, fmt.Sprintf("status_update_templates/%s", id), &updateReq, statusUpdateTemplateResponse); err != nil {
 		return nil, fmt.Errorf("could not update status update template: %w", err)
 	}
 
@@ -67,7 +67,7 @@ func (c *RESTStatusUpdateTemplateClient) Update(ctx context.Context, id string, 
 }
 
 func (c *RESTStatusUpdateTemplateClient) Delete(ctx context.Context, id string) error {
-	err := c.client.LegacyDelete(ctx, fmt.Sprintf("status_update_templates/%s", id))
+	err := c.client.legacyDelete(ctx, fmt.Sprintf("status_update_templates/%s", id))
 	if err != nil {
 		return fmt.Errorf("could not delete status update template: %w", err)
 	}

@@ -116,8 +116,7 @@ func NewRestClient(token string, opts ...OptFunc) (*APIClient, error) {
 		}
 	}
 
-	client := newHttpClient(c.maxRetries, fmt.Sprintf("%s (%s)/%s", UserAgentPrefix, GetBuildInfo().String(), c.userAgentSuffix))
-	c.httpClient = client
+	c.httpClient = newHttpClient(c.maxRetries, fmt.Sprintf("%s (%s)/%s", UserAgentPrefix, GetBuildInfo().String(), c.userAgentSuffix))
 
 	// speakeasy sdk will only work with v1 of the api and adds this to each path automatically.  The server URL then assumes no path information
 	// Thus, we need to strip any trailing 'v1/' from the base URL provided to configure the old client.
@@ -145,14 +144,14 @@ func (c *APIClient) client() *sling.Sling {
 func (c *APIClient) Ping(ctx context.Context) (*PingResponse, error) {
 	pingResponse := &PingResponse{}
 
-	if err := c.LegacyGet(ctx, "ping", nil, pingResponse); err != nil {
+	if err := c.legacyGet(ctx, "ping", nil, pingResponse); err != nil {
 		return nil, fmt.Errorf("could not ping: %w", err)
 	}
 
 	return pingResponse, nil
 }
 
-func (c *APIClient) LegacyGet(ctx context.Context, path string, queryParams interface{}, success interface{}) error {
+func (c *APIClient) legacyGet(ctx context.Context, path string, queryParams interface{}, success interface{}) error {
 	s := c.client().Get(path)
 	if queryParams != nil {
 		s = s.QueryStruct(queryParams)
@@ -160,7 +159,7 @@ func (c *APIClient) LegacyGet(ctx context.Context, path string, queryParams inte
 	return c.legacyDo(ctx, s, success)
 }
 
-func (c *APIClient) LegacyPost(ctx context.Context, path string, params interface{}, success interface{}) error {
+func (c *APIClient) legacyPost(ctx context.Context, path string, params interface{}, success interface{}) error {
 	s := c.client().Post(path)
 	if params != nil {
 		s = s.BodyJSON(params)
@@ -168,7 +167,7 @@ func (c *APIClient) LegacyPost(ctx context.Context, path string, params interfac
 	return c.legacyDo(ctx, s, success)
 }
 
-func (c *APIClient) LegacyPut(ctx context.Context, path string, params interface{}, success interface{}) error {
+func (c *APIClient) legacyPut(ctx context.Context, path string, params interface{}, success interface{}) error {
 	s := c.client().Put(path)
 	if params != nil {
 		s = s.BodyJSON(params)
@@ -176,7 +175,7 @@ func (c *APIClient) LegacyPut(ctx context.Context, path string, params interface
 	return c.legacyDo(ctx, s, success)
 }
 
-func (c *APIClient) LegacyPatch(ctx context.Context, path string, params interface{}, success interface{}) error {
+func (c *APIClient) legacyPatch(ctx context.Context, path string, params interface{}, success interface{}) error {
 	s := c.client().Patch(path)
 	if params != nil {
 		s = s.BodyJSON(params)
@@ -184,8 +183,8 @@ func (c *APIClient) LegacyPatch(ctx context.Context, path string, params interfa
 	return c.legacyDo(ctx, s, success)
 }
 
-// LegacyDelete issues a DELETE to path.
-func (c *APIClient) LegacyDelete(ctx context.Context, path string) error {
+// legacyDelete issues a DELETE to path.
+func (c *APIClient) legacyDelete(ctx context.Context, path string) error {
 	return c.legacyDo(ctx, c.client().Delete(path), nil)
 }
 
@@ -253,7 +252,7 @@ func (c *APIClient) StatusUpdateTemplates() StatusUpdateTemplates {
 func (c *APIClient) GetUsers(ctx context.Context, params GetUserParams) (*UserResponse, error) {
 	userResponse := &UserResponse{}
 
-	if err := c.LegacyGet(ctx, "users", params, userResponse); err != nil {
+	if err := c.legacyGet(ctx, "users", params, userResponse); err != nil {
 		return nil, fmt.Errorf("could not get users: %w", err)
 	}
 
