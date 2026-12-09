@@ -114,7 +114,7 @@ func testAccCheckLifecycleMilestoneResourceExistsWithAttributes_basic(resourceNa
 			return fmt.Errorf("No ID is set")
 		}
 
-		client, err := firehydrant.NewRestClient(os.Getenv("FIREHYDRANT_API_KEY"))
+		client, err := firehydrant.NewRestClient(os.Getenv("FIREHYDRANT_API_KEY"), firehydrant.WithBaseURL(os.Getenv("FIREHYDRANT_BASE_URL")))
 		if err != nil {
 			return err
 		}
@@ -152,7 +152,7 @@ func testAccCheckLifecycleMilestoneResourceExistsWithAttributes_basic(resourceNa
 
 func testAccCheckLifecycleMilestoneResourceDestroy() resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		client, err := firehydrant.NewRestClient(os.Getenv("FIREHYDRANT_API_KEY"))
+		client, err := firehydrant.NewRestClient(os.Getenv("FIREHYDRANT_API_KEY"), firehydrant.WithBaseURL(os.Getenv("FIREHYDRANT_BASE_URL")))
 		if err != nil {
 			return err
 		}

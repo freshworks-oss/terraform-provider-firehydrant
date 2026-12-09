@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 	"net/http"
-	"os"
+	"net/url"
 	"strings"
 
 	fhsdk "github.com/firehydrant/firehydrant-go-sdk"
@@ -37,7 +37,7 @@ func checkResponseStatusCode(response *http.Response, apiError *APIError) error 
 
 // APIClient is the client that accesses all of the api.firehydrant.io resources
 type APIClient struct {
-	baseURL         string
+	baseURL         *url.URL
 	token           string
 	userAgentSuffix string
 	maxRetries      int
@@ -46,10 +46,12 @@ type APIClient struct {
 	Sdk        *fhsdk.FireHydrant
 }
 
-const (
-	// DefaultBaseURL is the URL that is used to make requests to the FireHydrant API
-	DefaultBaseURL = "https://api.firehydrant.io/v1/"
-)
+// DefaultBaseURL is the URL that is used to make requests to the FireHydrant API.
+var DefaultBaseURL = &url.URL{
+	Scheme: "https",
+	Host:   "api.firehydrant.io",
+	Path:   "/v1/",
+}
 
 var _ Client = &APIClient{}
 
@@ -79,7 +81,16 @@ type OptFunc func(c *APIClient) error
 // WithBaseURL modifies the base URL for all requests
 func WithBaseURL(baseURL string) OptFunc {
 	return func(c *APIClient) error {
-		c.baseURL = baseURL
+		fhBaseUrl, err := url.Parse(baseURL)
+		if err != nil {
+			return fmt.Errorf("invalid base url: %w", err)
+		}
+		if fhBaseUrl.Scheme == "" || fhBaseUrl.Host == "" {
+			return fmt.Errorf("invalid base url %q: must include scheme and host", baseURL)
+		}
+
+		c.baseURL = fhBaseUrl
+
 		return nil
 	}
 }
@@ -100,13 +111,8 @@ func WithMaxRetries(maxRetries int) OptFunc {
 
 // NewRestClient initializes a new API client for FireHydrant
 func NewRestClient(token string, opts ...OptFunc) (*APIClient, error) {
-	firehydrantBaseURL := os.Getenv("FIREHYDRANT_BASE_URL")
-	if firehydrantBaseURL == "" {
-		firehydrantBaseURL = DefaultBaseURL
-	}
-
 	c := &APIClient{
-		baseURL: firehydrantBaseURL,
+		baseURL: DefaultBaseURL,
 		token:   token,
 	}
 
@@ -116,11 +122,11 @@ func NewRestClient(token string, opts ...OptFunc) (*APIClient, error) {
 		}
 	}
 
-	c.httpClient = newHttpClient(c.maxRetries, fmt.Sprintf("%s (%s)/%s", UserAgentPrefix, GetBuildInfo().String(), c.userAgentSuffix))
+	c.httpClient = newHttpClient(c.baseURL, c.maxRetries, fmt.Sprintf("%s (%s)/%s", UserAgentPrefix, GetBuildInfo().String(), c.userAgentSuffix))
 
 	// speakeasy sdk will only work with v1 of the api and adds this to each path automatically.  The server URL then assumes no path information
 	// Thus, we need to strip any trailing 'v1/' from the base URL provided to configure the old client.
-	firehydrantServerURL := strings.TrimSuffix(firehydrantBaseURL, "v1/")
+	firehydrantServerURL := strings.TrimSuffix(c.baseURL.String(), "v1/")
 
 	c.Sdk = fhsdk.New(
 		fhsdk.WithClient(c.httpClient),
@@ -136,7 +142,7 @@ func NewRestClient(token string, opts ...OptFunc) (*APIClient, error) {
 func (c *APIClient) client() *sling.Sling {
 	return sling.New().
 		Doer(c.httpClient).
-		Base(c.baseURL).
+		Base(c.baseURL.String()).
 		Set("Authorization", fmt.Sprintf("Bearer %s", c.token))
 }
 
