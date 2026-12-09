@@ -1,3 +1,11 @@
+## Unreleased
+
+ENHANCEMENTS:
+
+* The provider now rate limits its own API requests 
+* The provider now retries requests that are rate-limited or a have a transient network error.
+* Added the optional `max_retries` argument to the provider configuration, which sets how many times a failed request is retried.
+
 ## 0.15.5
 
 BUG FIXES:

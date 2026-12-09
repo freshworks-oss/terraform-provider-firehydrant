@@ -53,3 +53,5 @@ The following arguments are supported:
   Defaults to `https://api.firehydrant.io/v1/`. If set, the environment variable 
   `FIREHYDRANT_BASE_URL` will be used.  For EU customers, this argument or the env 
   var should be set to `https://api.eu.firehydrant.io/v1/`
+* `max_retries` - (Optional) The maximum number of times to retry a request that fails due 
+  to rate-limiting or transient network error.
