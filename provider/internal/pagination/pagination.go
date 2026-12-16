@@ -38,7 +38,11 @@ func Paginate[TRequest any, TEntity any](ctx context.Context, options PaginateRe
 
 	for page != nil {
 		if options.GetPageDelay > 0 {
-			time.Sleep(options.GetPageDelay)
+			select {
+			case <-ctx.Done():
+				return nil, diag.FromErr(ctx.Err())
+			case <-time.After(options.GetPageDelay):
+			}
 		}
 		if options.SetRequestPageFunc != nil {
 			options.SetRequestPageFunc(options.Request, page)

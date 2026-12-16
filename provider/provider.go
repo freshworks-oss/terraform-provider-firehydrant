@@ -112,7 +112,11 @@ func setupFireHydrantContext(ctx context.Context, rd *schema.ResourceData, terra
 
 	// Add minimal delay between provider initializations in CI to avoid rate limiting
 	if os.Getenv("TF_ACC") != "" {
-		time.Sleep(500 * time.Millisecond)
+		select {
+		case <-ctx.Done():
+			return nil, diag.FromErr(ctx.Err())
+		case <-time.After(500 * time.Millisecond):
+		}
 	}
 
 	ac, err := firehydrant.NewRestClient(
