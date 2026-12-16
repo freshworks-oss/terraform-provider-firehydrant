@@ -10,6 +10,7 @@ import (
 	"time"
 
 	retryablehttp "github.com/hashicorp/go-retryablehttp"
+	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"golang.org/x/time/rate"
 )
 
@@ -21,6 +22,21 @@ func newHttpClient(baseURL *url.URL, maxRetries int, userAgent string) *httpClie
 	client := retryablehttp.NewClient()
 	client.RetryMax = maxRetries
 	client.ErrorHandler = retryablehttp.PassthroughErrorHandler
+	client.Logger = nil
+	client.RequestLogHook = func(_ retryablehttp.Logger, req *http.Request, attempt int) {
+		tflog.Debug(req.Context(), "firehydrant API request", map[string]interface{}{
+			"method":  req.Method,
+			"url":     req.URL,
+			"attempt": attempt,
+		})
+	}
+	client.ResponseLogHook = func(_ retryablehttp.Logger, resp *http.Response) {
+		tflog.Debug(resp.Request.Context(), "firehydrant API response", map[string]interface{}{
+			"method": resp.Request.Method,
+			"url":    resp.Request.URL,
+			"status": resp.StatusCode,
+		})
+	}
 	client.HTTPClient.Transport = newRateLimitedTransport(baseURL, userAgent)
 	client.CheckRetry = func(ctx context.Context, resp *http.Response, err error) (bool, error) {
 		if resp != nil && resp.StatusCode == http.StatusInternalServerError {
